@@ -1,0 +1,18 @@
+from flask import Flask
+
+# Flask object create panrom
+app = Flask(__name__)
+
+# Home route
+@app.route('/')
+def home():
+    return "Welcome to My First Flask App!"
+
+# About route
+@app.route('/about')
+def about():
+    return "This is the About Page."
+
+# Run the app
+if __name__ == '__main__':
+    app.run(debug=True)
