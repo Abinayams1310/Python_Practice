@@ -1,0 +1,51 @@
+import sqlite3
+from datetime import date
+
+# Connect / create database
+conn = sqlite3.connect("supermarket.db")
+cursor = conn.cursor()
+
+# Create table
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS sales (
+    date TEXT,
+    product TEXT,
+    price REAL,
+    quality TEXT,
+    PRIMARY KEY (date, product)
+)
+""")
+
+# Function to add product
+def add_product(product, price, quality):
+    today = date.today().isoformat()
+    try:
+        cursor.execute(
+            "INSERT INTO sales (date, product, price, quality) VALUES (?, ?, ?, ?)",
+            (today, product, price, quality)
+        )
+        conn.commit()
+        print(f"✅ {product} added successfully")
+    except sqlite3.IntegrityError:
+        print(f"❌ {product} already exists for today")
+
+# Function to calculate today’s total bill
+def daily_total():
+    today = date.today().isoformat()
+    cursor.execute("SELECT SUM(price) FROM sales WHERE date = ?", (today,))
+    total = cursor.fetchone()[0]
+    return total if total else 0
+
+# Example usage
+add_product("Apple", 100, "Good")
+add_product("Orange", 80, "Medium")
+add_product("Apple", 120, "Good")   # Duplicate, not allowed
+
+print("🧾 Today’s total bill:", daily_total())
+
+# Show all products of today
+today = date.today().isoformat()
+cursor.execute("SELECT * FROM sales WHERE date = ?", (today,))
+print("📋 Today’s products:", cursor.fetchall())
+
+conn.close()
